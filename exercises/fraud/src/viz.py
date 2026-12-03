@@ -12,15 +12,21 @@ import matplotlib.pyplot as plt
 from cycler import cycler
 from matplotlib.colors import LinearSegmentedColormap
 
+from .i18n import tr
+
 # Categóricos en orden fijo (pares adyacentes validados para daltonismo).
 CATEGORICAL: list[str] = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
 INK = {"primary": "#191919", "secondary": "#666666", "grid": "#e7e7e7", "axis": "#c2c2c2", "neutral": "#efefef"}
 CLASS_COLORS: dict[int, str] = {0: CATEGORICAL[0], 1: CATEGORICAL[1]}
-CLASS_LABELS: dict[int, str] = {0: "Legítima", 1: "Fraude"}
 SEQUENTIAL_BLUE: list[str] = [
     "#cce3fd", "#b6d5f8", "#9dc8f7", "#84b9f3", "#6aabf1", "#519ced", "#338ced",
     "#257de0", "#2370cd", "#1b64be", "#1757ac", "#0f4a96", "#0e3d7e",
 ]
+
+
+def class_label(cls: int) -> str:
+    """Nombre de la clase en el idioma activo (0 = legítima, 1 = fraude)."""
+    return tr("Legítima", "Legitimate") if int(cls) == 0 else tr("Fraude", "Fraud")
 
 
 def sequential_cmap() -> LinearSegmentedColormap:

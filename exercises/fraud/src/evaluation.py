@@ -22,6 +22,7 @@ from sklearn.metrics import (
 from tqdm import tqdm
 
 from .eda import wilson_interval
+from .i18n import col, tr
 from .viz import CLASS_COLORS, INK, sequential_cmap
 
 REQUIRED_METRICS: tuple[str, ...] = ("pr_auc", "roc_auc", "f1", "precision", "recall", "specificity", "mcc")
@@ -47,7 +48,7 @@ def best_threshold(y_true: np.ndarray, y_score: np.ndarray, strategy: str = "f1"
         feasible = np.flatnonzero(recall >= target_recall)
         index = int(feasible[np.argmax(precision[feasible])]) if feasible.size else 0
     else:
-        raise ValueError(f"Estrategia de umbral desconocida: {strategy}")
+        raise ValueError(tr(f"Estrategia de umbral desconocida: {strategy}", f"Unknown threshold strategy: {strategy}"))
     return float(thresholds[index])
 
 
@@ -160,13 +161,13 @@ def bootstrap_metrics(
     for metric in REQUIRED_METRICS:
         rows.append(
             {
-                "metrica": metric,
-                "valor": point[metric],
-                "ic_bajo": float(boot[metric].quantile(alpha)),
-                "ic_alto": float(boot[metric].quantile(1 - alpha)),
+                col("metric"): metric,
+                col("value"): point[metric],
+                col("ci_low"): float(boot[metric].quantile(alpha)),
+                col("ci_high"): float(boot[metric].quantile(1 - alpha)),
             }
         )
-    return pd.DataFrame(rows).set_index("metrica")
+    return pd.DataFrame(rows).set_index(col("metric"))
 
 
 def bootstrap_pr_auc_samples(y_true: np.ndarray, y_score: np.ndarray, n_boot: int = 1000, random_state: int = 42) -> np.ndarray:
@@ -186,8 +187,8 @@ def bootstrap_ci(
     alpha = (1 - ci) / 2
     return {
         "pr_auc": float(average_precision_score(y_true, y_score)),
-        "ic_bajo": float(np.quantile(values, alpha)),
-        "ic_alto": float(np.quantile(values, 1 - alpha)),
+        col("ci_low"): float(np.quantile(values, alpha)),
+        col("ci_high"): float(np.quantile(values, 1 - alpha)),
     }
 
 
@@ -218,10 +219,10 @@ def paired_bootstrap_difference(
     )
     alpha = (1 - ci) / 2
     return {
-        "diferencia": float(average_precision_score(y_true, score_a) - average_precision_score(y_true, score_b)),
-        "ic_bajo": float(np.quantile(diffs, alpha)),
-        "ic_alto": float(np.quantile(diffs, 1 - alpha)),
-        "prop_sin_mejora": float(np.mean(diffs <= 0)),
+        col("difference"): float(average_precision_score(y_true, score_a) - average_precision_score(y_true, score_b)),
+        col("ci_low"): float(np.quantile(diffs, alpha)),
+        col("ci_high"): float(np.quantile(diffs, 1 - alpha)),
+        col("share_no_improvement"): float(np.mean(diffs <= 0)),
     }
 
 
@@ -231,15 +232,15 @@ def plot_confusion_matrix(counts: dict[str, int], title: str) -> plt.Figure:
     row_pct = matrix / matrix.sum(axis=1, keepdims=True).clip(min=1)
     fig, ax = plt.subplots(figsize=(4.6, 3.8))
     ax.imshow(row_pct, cmap=sequential_cmap(), vmin=0, vmax=1)
-    labels = [["VN", "FP"], ["FN", "VP"]]
+    labels = [[tr("VN", "TN"), "FP"], ["FN", tr("VP", "TP")]]
     for i in range(2):
         for j in range(2):
             color = "#ffffff" if row_pct[i, j] > 0.55 else INK["primary"]
             pct = 100 * row_pct[i, j]
             pct_text = f"{pct:.3f} %" if 0 < pct < 1 else f"{pct:.1f} %"
             ax.text(j, i, f"{labels[i][j]}\n{int(matrix[i, j]):,}\n{pct_text}", ha="center", va="center", color=color, fontsize=10)
-    ax.set_xticks([0, 1], ["Pred. legítima", "Pred. fraude"])
-    ax.set_yticks([0, 1], ["Real legítima", "Real fraude"])
+    ax.set_xticks([0, 1], [tr("Pred. legítima", "Pred. legitimate"), tr("Pred. fraude", "Pred. fraud")])
+    ax.set_yticks([0, 1], [tr("Real legítima", "Actual legitimate"), tr("Real fraude", "Actual fraud")])
     ax.grid(False)
     ax.set_title(title, fontsize=10)
     fig.tight_layout()
@@ -258,9 +259,9 @@ def plot_pr_curves(
         precision, recall, _ = precision_recall_curve(y_true, y_score)
         ap = average_precision_score(y_true, y_score)
         ax.plot(recall, precision, color=colors[name], linewidth=2, label=f"{name} (PR-AUC {ap:.3f})", drawstyle="steps-post")
-    ax.axhline(prevalence, color=INK["secondary"], linewidth=1, label=f"Sin información (prevalencia {prevalence:.4f})")
-    ax.set_xlabel("Recall (fraudes detectados)")
-    ax.set_ylabel("Precisión (alertas que son fraude)")
+    ax.axhline(prevalence, color=INK["secondary"], linewidth=1, label=tr(f"Sin información (prevalencia {prevalence:.4f})", f"No skill (prevalence {prevalence:.4f})"))
+    ax.set_xlabel(tr("Recall (fraudes detectados)", "Recall (frauds detected)"))
+    ax.set_ylabel(tr("Precisión (alertas que son fraude)", "Precision (alerts that are fraud)"))
     ax.set_xlim(0, 1.01)
     ax.set_ylim(0, 1.02)
     ax.legend(loc="lower left")
@@ -295,29 +296,31 @@ def calibration_table(y_true: np.ndarray, y_score: np.ndarray, n_bins: int = 10,
     """
     frame = pd.DataFrame({"y": np.asarray(y_true), "p": np.asarray(y_score)})
     frame["bin"] = pd.cut(frame["p"], bins=np.linspace(0, 1, n_bins + 1), include_lowest=True)
-    table = frame.groupby("bin", observed=True).agg(n=("y", "size"), fraudes=("y", "sum"), p_media=("p", "mean"))
+    frauds, mean_pred = col("frauds"), col("mean_pred")
+    table = frame.groupby("bin", observed=True).agg(**{"n": ("y", "size"), frauds: ("y", "sum"), mean_pred: ("p", "mean")})
     table = table[table["n"] >= min_count].copy()
-    low, high = wilson_interval(table["fraudes"].to_numpy(), table["n"].to_numpy())
-    table["tasa_observada"] = table["fraudes"] / table["n"]
-    table["ic_bajo"] = low
-    table["ic_alto"] = high
+    low, high = wilson_interval(table[frauds].to_numpy(), table["n"].to_numpy())
+    table[col("observed_rate")] = table[frauds] / table["n"]
+    table[col("ci_low")] = low
+    table[col("ci_high")] = high
     return table
 
 
 def plot_calibration(y_true: np.ndarray, y_score: np.ndarray, title: str) -> tuple[plt.Figure, pd.DataFrame]:
     """Diagrama de fiabilidad: si los puntos caen bajo la diagonal, el modelo sobreestima el riesgo."""
     table = calibration_table(y_true, y_score)
+    observed, mean_pred, low, high = col("observed_rate"), col("mean_pred"), col("ci_low"), col("ci_high")
     fig, ax = plt.subplots(figsize=(5.6, 5.0))
-    ax.plot([0, 1], [0, 1], color=INK["axis"], linewidth=1, label="Calibración perfecta")
-    errors = np.vstack([table["tasa_observada"] - table["ic_bajo"], table["ic_alto"] - table["tasa_observada"]])
+    ax.plot([0, 1], [0, 1], color=INK["axis"], linewidth=1, label=tr("Calibración perfecta", "Perfect calibration"))
+    errors = np.vstack([table[observed] - table[low], table[high] - table[observed]])
     errors = np.clip(errors, 0.0, None)  # en p = 1 el límite superior puede quedar 1 ulp por debajo de la tasa
-    ax.errorbar(table["p_media"], table["tasa_observada"], yerr=errors, fmt="o", color=CLASS_COLORS[1], capsize=3, markersize=6, label="Bin del modelo (IC95 % Wilson)")
+    ax.errorbar(table[mean_pred], table[observed], yerr=errors, fmt="o", color=CLASS_COLORS[1], capsize=3, markersize=6, label=tr("Bin del modelo (IC95 % Wilson)", "Model bin (95% Wilson CI)"))
     for _, row in table.iterrows():
         # Los puntos sobre el eje x se etiquetan por encima para no chocar con las marcas del eje.
-        offset = (4, 8) if row["tasa_observada"] < 0.08 else (6, -12)
-        ax.annotate(f"n={int(row['n']):,}", (row["p_media"], row["tasa_observada"]), textcoords="offset points", xytext=offset, fontsize=8, color=INK["secondary"], rotation=0)
-    ax.set_xlabel("Probabilidad media predicha")
-    ax.set_ylabel("Tasa de fraude observada")
+        offset = (4, 8) if row[observed] < 0.08 else (6, -12)
+        ax.annotate(f"n={int(row['n']):,}", (row[mean_pred], row[observed]), textcoords="offset points", xytext=offset, fontsize=8, color=INK["secondary"], rotation=0)
+    ax.set_xlabel(tr("Probabilidad media predicha", "Mean predicted probability"))
+    ax.set_ylabel(tr("Tasa de fraude observada", "Observed fraud rate"))
     ax.set_xlim(-0.03, 1.05)
     ax.set_ylim(-0.03, 1.05)
     ax.legend(loc="upper left")
@@ -330,9 +333,9 @@ def subgroup_metrics(
     groups: pd.Series, y_true: np.ndarray, y_score: np.ndarray, threshold: float, confidence: float = 0.95
 ) -> pd.DataFrame:
     """Recall y precisión por subgrupo, con IC de Wilson y número de fraudes (para leer el peor grupo)."""
-    frame = pd.DataFrame({"grupo": groups.to_numpy(), "y": np.asarray(y_true), "pred": (np.asarray(y_score) >= threshold).astype(int)})
+    frame = pd.DataFrame({"group": groups.to_numpy(), "y": np.asarray(y_true), "pred": (np.asarray(y_score) >= threshold).astype(int)})
     rows = []
-    for group, part in frame.groupby("grupo", observed=True):
+    for group, part in frame.groupby("group", observed=True):
         tp = int(((part["pred"] == 1) & (part["y"] == 1)).sum())
         frauds = int(part["y"].sum())
         flagged = int(part["pred"].sum())
@@ -340,14 +343,14 @@ def subgroup_metrics(
         prec_low, prec_high = wilson_interval(tp, flagged, confidence) if flagged else (np.nan, np.nan)
         rows.append(
             {
-                "grupo": str(group),
-                "transacciones": len(part),
-                "fraudes": frauds,
-                "alertas": flagged,
+                col("group"): str(group),
+                col("transactions"): len(part),
+                col("frauds"): frauds,
+                col("alerts"): flagged,
                 "recall": tp / frauds if frauds else np.nan,
-                "recall_ic": f"[{float(recall_low):.2f}, {float(recall_high):.2f}]" if frauds else "n/a",
+                col("recall_ci"): f"[{float(recall_low):.2f}, {float(recall_high):.2f}]" if frauds else "n/a",
                 "precision": tp / flagged if flagged else np.nan,
-                "precision_ic": f"[{float(prec_low):.2f}, {float(prec_high):.2f}]" if flagged else "n/a",
+                col("precision_ci"): f"[{float(prec_low):.2f}, {float(prec_high):.2f}]" if flagged else "n/a",
             }
         )
-    return pd.DataFrame(rows).set_index("grupo")
+    return pd.DataFrame(rows).set_index(col("group"))

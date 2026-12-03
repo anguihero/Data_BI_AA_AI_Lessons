@@ -20,6 +20,7 @@ from skl2onnx.common.data_types import FloatTensorType
 from skl2onnx.common.shape_calculator import calculate_linear_classifier_output_shapes
 from sklearn.pipeline import Pipeline
 
+from .i18n import tr
 from .logging_utils import get_logger
 
 logger = get_logger("export")
@@ -65,7 +66,7 @@ def export_onnx(inference_pipeline: Pipeline, feature_names: list[str], path: Pa
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(onnx_model.SerializeToString())
-    logger.info("ONNX guardado en %s (%.1f MB)", path, path.stat().st_size / 1e6)
+    logger.info(tr("ONNX guardado en %s (%.1f MB)", "ONNX saved to %s (%.1f MB)"), path, path.stat().st_size / 1e6)
     return path
 
 
@@ -113,8 +114,11 @@ def validate_onnx(
     result["passed"] = bool(result["share_rows_above_atol"] <= 1e-3 and decision_agreement >= 0.999)
     log = logger.info if result["passed"] else logger.warning
     log(
-        "Validación ONNX %s | max|dif|=%.2e | filas>atol=%.4f %% | acuerdo de decisión=%.4f %%",
-        "OK" if result["passed"] else "CON DIFERENCIAS",
+        tr(
+            "Validación ONNX %s | max|dif|=%.2e | filas>atol=%.4f %% | acuerdo de decisión=%.4f %%",
+            "ONNX validation %s | max|diff|=%.2e | rows>atol=%.4f %% | decision agreement=%.4f %%",
+        ),
+        "OK" if result["passed"] else tr("CON DIFERENCIAS", "WITH DIFFERENCES"),
         result["max_abs_diff"],
         100 * result["share_rows_above_atol"],
         100 * decision_agreement,
@@ -127,5 +131,5 @@ def save_joblib(inference_pipeline: Pipeline, path: Path) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(inference_pipeline, path, compress=3)
-    logger.info("joblib guardado en %s (%.1f MB)", path, path.stat().st_size / 1e6)
+    logger.info(tr("joblib guardado en %s (%.1f MB)", "joblib saved to %s (%.1f MB)"), path, path.stat().st_size / 1e6)
     return path

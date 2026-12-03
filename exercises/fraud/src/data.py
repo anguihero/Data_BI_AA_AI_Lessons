@@ -17,6 +17,7 @@ from sklearn.datasets import make_classification
 from sklearn.model_selection import train_test_split
 
 from .config import TARGET
+from .i18n import col, tr
 from .logging_utils import get_logger
 from .utils import file_sha256, save_json
 
@@ -91,7 +92,7 @@ def make_synthetic_creditcard(
     fraud_amount = rng.lognormal(mean=2.4, sigma=1.9, size=n_samples)
     df["Amount"] = np.where(target == 1, fraud_amount, legit_amount).round(2)
     df[TARGET] = target.astype("int64")
-    logger.info("Dataset sintético generado: %d filas, %d fraudes", len(df), int(target.sum()))
+    logger.info(tr("Dataset sintético generado: %d filas, %d fraudes", "Synthetic dataset generated: %d rows, %d frauds"), len(df), int(target.sum()))
     return df[RAW_COLUMNS]
 
 
@@ -118,20 +119,22 @@ def load_creditcard(
     use_csv = source == "kaggle" or (source == "auto" and path.exists())
     if use_csv:
         if not path.exists():
-            raise FileNotFoundError(
+            raise FileNotFoundError(tr(
                 f"No se encontró {path}. Descárgalo de "
-                "https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud o usa FRAUD_DATA_SOURCE=synthetic."
-            )
+                "https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud o usa FRAUD_DATA_SOURCE=synthetic.",
+                f"{path} not found. Download it from "
+                "https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud or set FRAUD_DATA_SOURCE=synthetic.",
+            ))
         df = pd.read_csv(path)
         missing = sorted(set(RAW_COLUMNS) - set(df.columns))
         if missing:
-            raise ValueError(f"Al CSV le faltan columnas esperadas: {missing}")
+            raise ValueError(tr(f"Al CSV le faltan columnas esperadas: {missing}", f"The CSV is missing expected columns: {missing}"))
         df = df[RAW_COLUMNS]
         data_source, file_hash = "kaggle_creditcard", file_sha256(path)
-        logger.info("CSV cargado desde %s", path)
+        logger.info(tr("CSV cargado desde %s", "CSV loaded from %s"), path)
     else:
         if source == "auto":
-            logger.warning("No existe %s: se usa un dataset SINTÉTICO (solo para pruebas)", path)
+            logger.warning(tr("No existe %s: se usa un dataset SINTÉTICO (solo para pruebas)", "%s does not exist: using a SYNTHETIC dataset (testing only)"), path)
         df = make_synthetic_creditcard(synthetic_n_samples, synthetic_fraud_rate, random_state)
         data_source, file_hash = "synthetic", None
 
@@ -146,7 +149,7 @@ def load_creditcard(
         fraud_rate=float(df[TARGET].mean()),
     )
     logger.info(
-        "Datos: %s | %d filas | %d fraudes (%.4f %%) | versión %s",
+        tr("Datos: %s | %d filas | %d fraudes (%.4f %%) | versión %s", "Data: %s | %d rows | %d frauds (%.4f %%) | version %s"),
         info.source,
         info.n_rows,
         info.n_frauds,
@@ -177,7 +180,7 @@ def drop_exact_duplicates(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, int
     clean = df.loc[~duplicated].reset_index(drop=True)
     summary["rows_after"] = len(clean)
     logger.info(
-        "Duplicados exactos eliminados: %d (de ellos %d fraudes). Filas: %d -> %d",
+        tr("Duplicados exactos eliminados: %d (de ellos %d fraudes). Filas: %d -> %d", "Exact duplicates removed: %d (%d of them frauds). Rows: %d -> %d"),
         summary["duplicates_removed"],
         summary["fraud_duplicates_removed"],
         summary["rows_before"],
@@ -204,11 +207,11 @@ def group_summary(df: pd.DataFrame, groups: pd.Series, target: str = TARGET) -> 
     sizes = groups.map(groups.value_counts())
     multi = sizes > 1
     return {
-        "grupos": int(groups.nunique()),
-        "grupos_con_varias_filas": int(groups[multi].nunique()),
-        "filas_en_grupos_repetidos": int(multi.sum()),
-        "fraudes_en_grupos_repetidos": int(df.loc[multi.to_numpy(), target].sum()),
-        "tamano_maximo_grupo": int(sizes.max()),
+        col("groups"): int(groups.nunique()),
+        col("multi_row_groups"): int(groups[multi].nunique()),
+        col("rows_in_repeated_groups"): int(multi.sum()),
+        col("frauds_in_repeated_groups"): int(df.loc[multi.to_numpy(), target].sum()),
+        col("max_group_size"): int(sizes.max()),
     }
 
 
@@ -231,7 +234,7 @@ def stratified_split(
         Diccionario ``{"train", "val", "test"}`` con DataFrames que conservan el índice original.
     """
     if abs(train_size + val_size + test_size - 1.0) > 1e-9:
-        raise ValueError("train_size + val_size + test_size debe ser 1")
+        raise ValueError(tr("train_size + val_size + test_size debe ser 1", "train_size + val_size + test_size must equal 1"))
     relative_test = test_size / (val_size + test_size)
     if groups is None:
         train, temp = train_test_split(df, train_size=train_size, stratify=df[target], random_state=random_state)
@@ -281,14 +284,14 @@ def split_summary(splits: dict[str, pd.DataFrame], target: str = TARGET) -> pd.D
     for name, part in splits.items():
         rows.append(
             {
-                "particion": name,
-                "filas": len(part),
-                "proporcion": len(part) / total,
-                "fraudes": int(part[target].sum()),
-                "tasa_fraude_pct": 100 * float(part[target].mean()),
+                col("split"): name,
+                col("rows"): len(part),
+                col("share"): len(part) / total,
+                col("frauds"): int(part[target].sum()),
+                col("fraud_rate_pct"): 100 * float(part[target].mean()),
             }
         )
-    return pd.DataFrame(rows).set_index("particion")
+    return pd.DataFrame(rows).set_index(col("split"))
 
 
 def save_splits(
@@ -318,5 +321,5 @@ def save_splits(
     if extra:
         manifest.update(extra)
     paths["manifest"] = save_json(manifest, out_dir / "split_manifest.json")
-    logger.info("Particiones guardadas en %s", out_dir)
+    logger.info(tr("Particiones guardadas en %s", "Splits saved to %s"), out_dir)
     return paths

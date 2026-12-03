@@ -16,6 +16,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from .i18n import tr
 from .logging_utils import get_logger
 
 logger = get_logger("hardware")
@@ -85,7 +86,7 @@ def probe_lightgbm_gpu(random_state: int = 42) -> tuple[bool, str | None]:
     try:
         import lightgbm as lgb
     except ImportError as exc:  # pragma: no cover - depende del entorno
-        return False, f"LightGBM no instalado: {exc}"
+        return False, tr(f"LightGBM no instalado: {exc}", f"LightGBM not installed: {exc}")
     rng = np.random.default_rng(random_state)
     features = rng.normal(size=(512, 4))
     target = (features[:, 0] > 0).astype(int)
@@ -110,9 +111,9 @@ def detect_hardware(prefer_gpu: bool = True, random_state: int = 42) -> Hardware
         works, gpu_error = probe_lightgbm_gpu(random_state)
         lightgbm_device = "gpu" if works else "cpu"
     elif gpu is None:
-        gpu_error = "No se detectó GPU NVIDIA (nvidia-smi no disponible)"
+        gpu_error = tr("No se detectó GPU NVIDIA (nvidia-smi no disponible)", "No NVIDIA GPU detected (nvidia-smi not available)")
     else:
-        gpu_error = "GPU desactivada por configuración (prefer_gpu=False)"
+        gpu_error = tr("GPU desactivada por configuración (prefer_gpu=False)", "GPU disabled by configuration (prefer_gpu=False)")
 
     info = HardwareInfo(
         gpu_available=gpu is not None,
@@ -125,12 +126,15 @@ def detect_hardware(prefer_gpu: bool = True, random_state: int = 42) -> Hardware
         lightgbm_gpu_error=gpu_error,
     )
     if info.gpu_available:
-        logger.info("GPU detectada: %s (%s MB, driver %s)", info.gpu_name, info.gpu_memory_mb, info.gpu_driver)
+        logger.info(tr("GPU detectada: %s (%s MB, driver %s)", "GPU detected: %s (%s MB, driver %s)"), info.gpu_name, info.gpu_memory_mb, info.gpu_driver)
     else:
-        logger.info("Sin GPU NVIDIA: todo el entrenamiento usará CPU")
+        logger.info(tr("Sin GPU NVIDIA: todo el entrenamiento usará CPU", "No NVIDIA GPU: all training will run on CPU"))
     if lightgbm_device == "cpu" and gpu_error:
-        logger.warning("LightGBM usará CPU. Motivo: %s", gpu_error)
-    logger.info("Dispositivos | LightGBM=%s | scikit-learn=%s | CPU lógicas=%d", lightgbm_device, "cpu", info.cpu_count)
+        logger.warning(tr("LightGBM usará CPU. Motivo: %s", "LightGBM will use CPU. Reason: %s"), gpu_error)
+    logger.info(
+        tr("Dispositivos | LightGBM=%s | scikit-learn=%s | CPU lógicas=%d", "Devices | LightGBM=%s | scikit-learn=%s | logical CPUs=%d"),
+        lightgbm_device, "cpu", info.cpu_count,
+    )
     return info
 
 

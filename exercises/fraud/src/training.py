@@ -49,6 +49,7 @@ from .evaluation import (
 from .export import export_onnx, save_joblib, validate_onnx
 from .features import FLAG_AND_CYCLIC_FEATURES, MODEL_FEATURES, split_xy
 from .hardware import HardwareInfo
+from .i18n import col, tr
 from .leakage import check_inference_pipeline, check_preprocessor_fitted_on_train
 from .logging_utils import get_logger
 from .mlflow_utils import flatten_params, log_inference_model, log_source_code, log_split_metrics
@@ -162,7 +163,8 @@ def format_probability(probability: float) -> str:
 
 def _log_confusion(counts: dict[str, int], split: str, model_name: str, threshold_probability: float) -> None:
     mlflow.log_dict(counts, f"confusion_matrix/{split}.json")
-    fig = plot_confusion_matrix(counts, f"{model_name} | {split} | umbral p = {format_probability(threshold_probability)}")
+    label = tr("umbral p", "threshold p")
+    fig = plot_confusion_matrix(counts, f"{model_name} | {split} | {label} = {format_probability(threshold_probability)}")
     mlflow.log_figure(fig, f"confusion_matrix/{split}.png")
     plt.close(fig)
 
@@ -199,14 +201,14 @@ def run_experiment(
                 "balancing": spec.balancing,
                 "is_baseline": str(spec.is_baseline),
                 "stage": "train_val",
-                "mlflow.note.content": spec.description,
+                "mlflow.note.content": spec.describe(),
             }
         )
         pipeline = build_training_pipeline(spec, preprocessor, hardware, config.random_state)
         start = time.perf_counter()
         pipeline.fit(X["train"], y["train"])
         fit_seconds = time.perf_counter() - start
-        logger.info("%s ajustado en %.1f s", spec.name, fit_seconds)
+        logger.info(tr("%s ajustado en %.1f s", "%s fitted in %.1f s"), spec.name, fit_seconds)
 
         inference = to_inference_pipeline(pipeline)
         leakage = {
@@ -262,12 +264,15 @@ def run_experiment(
             "threshold_probability": threshold_probability,
             "strategy": config.threshold_strategy,
             "chosen_on": "val",
-            "rule": "fraude si probabilities[:, 1] >= threshold_probability",
+            "rule": tr("fraude si probabilities[:, 1] >= threshold_probability", "fraud if probabilities[:, 1] >= threshold_probability"),
             "rule_agreement_val": rule_agreement,
-            "note": (
+            "note": tr(
                 "predict() de scikit-learn y la salida 'label' de ONNX usan 0.5; aplicar este umbral sobre "
                 "las probabilidades. Si score_type es 'logit', el orden exacto lo da decision_function "
-                "(joblib): en float32 (ONNX) las probabilidades muy cercanas a 1 pueden empatar."
+                "(joblib): en float32 (ONNX) las probabilidades muy cercanas a 1 pueden empatar.",
+                "scikit-learn predict() and the ONNX 'label' output use 0.5; apply this threshold to the "
+                "probabilities. If score_type is 'logit', decision_function (joblib) gives the exact ranking: "
+                "in float32 (ONNX) probabilities very close to 1 can tie.",
             ),
         }
         artifacts = {
@@ -296,7 +301,7 @@ def run_experiment(
 
         model_uri = log_inference_model(inference, X["train"], pip_requirements, metadata=threshold_info)
         logger.info(
-            "%s | val PR-AUC=%.4f | puntuación=%s | umbral=%.6g (p=%s) | run %s",
+            tr("%s | val PR-AUC=%.4f | puntuación=%s | umbral=%.6g (p=%s) | run %s", "%s | val PR-AUC=%.4f | score=%s | threshold=%.6g (p=%s) | run %s"),
             spec.name,
             metrics["val"]["pr_auc"],
             score_type,
@@ -328,9 +333,9 @@ def select_best(results: dict[str, ExperimentResult], metric: str = "pr_auc", sp
     """Mejor modelo por ``metric`` en ``split`` (``val``); las líneas base triviales no compiten."""
     candidates = [r for r in results.values() if not r.spec.is_baseline]
     if not candidates:
-        raise ValueError("No hay modelos candidatos")
+        raise ValueError(tr("No hay modelos candidatos", "No candidate models"))
     if split == "test":
-        raise ValueError("La selección no puede usar test")
+        raise ValueError(tr("La selección no puede usar test", "Model selection cannot use test"))
     return max(candidates, key=lambda r: r.metrics[split][metric])
 
 
@@ -398,8 +403,8 @@ def run_temporal_check(
         alpha = (1 - config.ci_level) / 2
         ci = {
             "pr_auc": metrics["test"]["pr_auc"],
-            "ic_bajo": float(np.quantile(boot, alpha)),
-            "ic_alto": float(np.quantile(boot, 1 - alpha)),
+            col("ci_low"): float(np.quantile(boot, alpha)),
+            col("ci_high"): float(np.quantile(boot, 1 - alpha)),
         }
         mlflow.log_params(
             {
@@ -411,10 +416,10 @@ def run_temporal_check(
         )
         for name in metrics:
             log_split_metrics(metrics[name], name)
-        mlflow.log_metrics({"test_pr_auc_ci_low": ci["ic_bajo"], "test_pr_auc_ci_high": ci["ic_alto"]})
+        mlflow.log_metrics({"test_pr_auc_ci_low": ci[col("ci_low")], "test_pr_auc_ci_high": ci[col("ci_high")]})
     summary = split_summary(splits)
-    summary["desde_hora"] = [part["Time"].min() / 3600 for part in splits.values()]
-    summary["hasta_hora"] = [part["Time"].max() / 3600 for part in splits.values()]
+    summary[col("from_hour")] = [part["Time"].min() / 3600 for part in splits.values()]
+    summary[col("to_hour")] = [part["Time"].max() / 3600 for part in splits.values()]
     return {"run_id": run.info.run_id, "splits": summary, "metrics": metrics, "ci": ci, "threshold": threshold, "pr_auc_boot": boot}
 
 
@@ -448,11 +453,12 @@ def feature_ablation(
         "completo": (MODEL_FEATURES, build_preprocessor()),
         "sin": (kept, build_preprocessor(passthrough_features=[f for f in FLAG_AND_CYCLIC_FEATURES if f not in drop])),
     }
+    random_design = tr("aleatoria por grupos", "group-aware random")
     designs = {
-        "aleatoria por grupos": splits,
+        random_design: splits,
         "temporal": temporal_split(frame, "Time", config.train_size, config.val_size),
     }
-    evaluations = [("aleatoria por grupos", "val"), ("temporal", "val"), ("temporal", "test")]
+    evaluations = [(random_design, "val"), ("temporal", "val"), ("temporal", "test")]
     pipelines: dict[tuple[str, str], ImbPipeline] = {}
     for design, parts in designs.items():
         for variant, (features, preprocessor) in variants.items():
@@ -469,12 +475,12 @@ def feature_ablation(
         diff = paired_bootstrap_difference(y_eval, scores["completo"], scores["sin"], config.n_bootstrap, config.ci_level, config.random_state)
         rows.append(
             {
-                "evaluacion": f"{design}: {split}",
-                "fraudes": int(y_eval.sum()),
-                "pr_auc_completo": float(average_precision_score(y_eval, scores["completo"])),
-                "pr_auc_sin": float(average_precision_score(y_eval, scores["sin"])),
+                col("evaluation"): f"{design}: {split}",
+                col("frauds"): int(y_eval.sum()),
+                col("pr_auc_full"): float(average_precision_score(y_eval, scores["completo"])),
+                col("pr_auc_without"): float(average_precision_score(y_eval, scores["sin"])),
                 **diff,
             }
         )
-    logger.info("Ablación de %s sin %s completada", spec.name, drop)
-    return pd.DataFrame(rows).set_index("evaluacion")
+    logger.info(tr("Ablación de %s sin %s completada", "Ablation of %s without %s completed"), spec.name, drop)
+    return pd.DataFrame(rows).set_index(col("evaluation"))

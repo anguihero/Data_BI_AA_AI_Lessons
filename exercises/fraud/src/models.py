@@ -28,6 +28,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
 
 from .hardware import HardwareInfo, device_params
+from .i18n import tr
 
 Balancing = Literal["none", "class_weight", "smote", "undersample"]
 ExplainerKind = Literal["tree", "linear", "none"]
@@ -48,6 +49,7 @@ class ModelSpec:
         export_onnx: si se exporta a ONNX.
         is_baseline: marca las líneas base (no compiten en la selección del mejor modelo).
         description: texto corto para el reporte.
+        description_en: el mismo texto en inglés (si falta, se usa ``description``).
     """
 
     name: str
@@ -59,6 +61,11 @@ class ModelSpec:
     export_onnx: bool = True
     is_baseline: bool = False
     description: str = ""
+    description_en: str = ""
+
+    def describe(self) -> str:
+        """Descripción en el idioma activo (ver ``src.i18n``)."""
+        return tr(self.description, self.description_en or self.description)
 
 
 MODEL_REGISTRY: dict[str, ModelSpec] = {}
@@ -71,7 +78,7 @@ def register_model(spec: ModelSpec, overwrite: bool = False) -> ModelSpec:
         ValueError: si el nombre ya existe y ``overwrite`` es ``False``.
     """
     if spec.name in MODEL_REGISTRY and not overwrite:
-        raise ValueError(f"El modelo '{spec.name}' ya está registrado")
+        raise ValueError(tr(f"El modelo '{spec.name}' ya está registrado", f"Model '{spec.name}' is already registered"))
     MODEL_REGISTRY[spec.name] = spec
     return spec
 
@@ -82,7 +89,7 @@ def get_model_specs(names: list[str] | None = None) -> list[ModelSpec]:
         return list(MODEL_REGISTRY.values())
     missing = [name for name in names if name not in MODEL_REGISTRY]
     if missing:
-        raise KeyError(f"Modelos no registrados: {missing}")
+        raise KeyError(tr(f"Modelos no registrados: {missing}", f"Unregistered models: {missing}"))
     return [MODEL_REGISTRY[name] for name in names]
 
 
@@ -133,6 +140,7 @@ def _register_defaults() -> None:
             export_onnx=False,
             is_baseline=True,
             description="Piso de referencia: puntúa a todos con la prevalencia (PR-AUC = tasa de fraude).",
+            description_en="Reference floor: scores every transaction with the prevalence (PR-AUC = fraud rate).",
         )
     )
     register_model(
@@ -145,6 +153,7 @@ def _register_defaults() -> None:
             balancing="class_weight",
             explainer="linear",
             description="Línea base del laboratorio para tabular: lineal, rápida e interpretable.",
+            description_en="Lab baseline for tabular data: linear, fast and interpretable.",
         )
     )
     register_model(
@@ -157,6 +166,7 @@ def _register_defaults() -> None:
             balancing="undersample",
             sampler_params={"sampling_strategy": 0.1},
             description="Árbol poco profundo con submuestreo aleatorio de la clase mayoritaria (1:10).",
+            description_en="Shallow tree with random undersampling of the majority class (1:10).",
         )
     )
     register_model(
@@ -174,6 +184,7 @@ def _register_defaults() -> None:
             ),
             balancing="class_weight",
             description="Bosque con pesos por clase recalculados en cada muestra bootstrap.",
+            description_en="Forest with class weights recomputed on each bootstrap sample.",
         )
     )
     register_model(
@@ -199,6 +210,7 @@ def _register_defaults() -> None:
             balancing="smote",
             sampler_params={"sampling_strategy": 0.1, "k_neighbors": 5},
             description="Gradient boosting con SMOTE (1:10) aplicado solo al ajustar.",
+            description_en="Gradient boosting with SMOTE (1:10) applied only at fit time.",
         )
     )
 

@@ -21,6 +21,7 @@ from mlflow.models import infer_signature
 from mlflow.tracking import MlflowClient
 from sklearn.pipeline import Pipeline
 
+from .i18n import col, tr
 from .logging_utils import get_logger
 
 logger = get_logger("mlflow")
@@ -52,7 +53,7 @@ def setup_mlflow(mlruns_dir: Path, experiment_name: str, backend: str = "sqlite"
         tracking_uri = mlruns_dir.as_uri()
         artifact_location = None
     else:
-        raise ValueError(f"Backend de MLflow desconocido: {backend}")
+        raise ValueError(tr(f"Backend de MLflow desconocido: {backend}", f"Unknown MLflow backend: {backend}"))
     mlflow.set_tracking_uri(tracking_uri)
     experiment = mlflow.get_experiment_by_name(experiment_name)
     if experiment is None:
@@ -60,7 +61,10 @@ def setup_mlflow(mlruns_dir: Path, experiment_name: str, backend: str = "sqlite"
     else:
         experiment_id = experiment.experiment_id
     mlflow.set_experiment(experiment_name)
-    logger.info("MLflow listo | tracking=%s | experimento=%s (id %s)", tracking_uri, experiment_name, experiment_id)
+    logger.info(
+        tr("MLflow listo | tracking=%s | experimento=%s (id %s)", "MLflow ready | tracking=%s | experiment=%s (id %s)"),
+        tracking_uri, experiment_name, experiment_id,
+    )
     return tracking_uri, experiment_id
 
 
@@ -196,9 +200,9 @@ def audit_experiment(
                 if artifact.endswith(".onnx") and onnx_skipped:
                     row[artifact] = "n/a"
                 else:
-                    row[artifact] = "OK" if artifact in files else "FALTA"
-            row["mlflow_model"] = "OK" if run["run_id"] in runs_with_model else "FALTA"
-        row["n_artefactos"] = len(files)
+                    row[artifact] = "OK" if artifact in files else col("missing")
+            row["mlflow_model"] = "OK" if run["run_id"] in runs_with_model else col("missing")
+        row[col("n_artifacts")] = len(files)
         audit_rows.append(row)
     artifacts = pd.DataFrame(audit_rows).set_index("run")
 

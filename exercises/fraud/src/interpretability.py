@@ -15,6 +15,7 @@ import pandas as pd
 import shap
 from sklearn.pipeline import Pipeline
 
+from .i18n import col, tr
 from .logging_utils import get_logger
 from .viz import save_figure
 
@@ -57,7 +58,7 @@ def explain_pipeline(
     elif explainer_kind == "linear":
         explanation = shap.LinearExplainer(model, masker)(explain_matrix)
     else:
-        raise ValueError(f"Explicador SHAP no soportado: {explainer_kind}")
+        raise ValueError(tr(f"Explicador SHAP no soportado: {explainer_kind}", f"Unsupported SHAP explainer: {explainer_kind}"))
 
     values = explanation.values
     base_values = np.asarray(explanation.base_values)
@@ -76,7 +77,7 @@ def shap_importance_table(explanation: shap.Explanation) -> pd.DataFrame:
     """Importancia global: media del valor absoluto SHAP por variable, ordenada."""
     importance = np.abs(explanation.values).mean(axis=0)
     return (
-        pd.DataFrame({"variable": explanation.feature_names, "mean_abs_shap": importance})
+        pd.DataFrame({col("feature"): explanation.feature_names, "mean_abs_shap": importance})
         .sort_values("mean_abs_shap", ascending=False)
         .reset_index(drop=True)
     )

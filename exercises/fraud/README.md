@@ -10,7 +10,8 @@ fraud/
 │   ├── raw/                  # creditcard.csv (no se versiona: ~150 MB)
 │   └── processed/            # train/val/test en Parquet + split_manifest.json (hashes)
 ├── notebooks/
-│   └── 01_fraud_detection_pipeline.ipynb
+│   ├── 01_fraud_detection_pipeline.ipynb      # edición en español
+│   └── 01_fraud_detection_pipeline_eng.ipynb  # misma pipeline, edición en inglés técnico
 ├── src/                      # lógica reutilizable; el notebook solo orquesta
 │   ├── config.py             # rutas, semilla (42) y parámetros del experimento
 │   ├── logging_utils.py      # logging a consola + logs/*.log, medición por etapa
@@ -27,11 +28,13 @@ fraud/
 │   ├── mlflow_utils.py       # setup local, registro de modelos y auditoría
 │   ├── interpretability.py   # SHAP (TreeExplainer / LinearExplainer)
 │   ├── viz.py                # paleta validada y estilo de gráficos
+│   ├── i18n.py               # idioma de las salidas (es / en): columnas, gráficos y logs
 │   └── utils.py              # semillas, versiones, hashes
 ├── models/                   # <modelo>/model.onnx, model.joblib, decision_threshold.json y MODEL_CARD.md
+│   └── en/                   # lo mismo para la edición en inglés
 ├── logs/                     # fraud_<fecha>.log
 ├── mlruns/                   # tracking local de MLflow (mlflow.db + artifacts/)
-├── reports/figures/          # gráficos del EDA, la evaluación y SHAP
+├── reports/figures/          # gráficos del EDA, la evaluación y SHAP (en/ para la edición en inglés)
 ├── requirements.txt          # dependencias directas fijadas
 └── requirements-lock.txt     # entorno completo (pip freeze)
 ```
@@ -70,6 +73,12 @@ python -m nbconvert --to notebook --execute --inplace notebooks/01_fraud_detecti
 
 También puedes ejecutarlo celda por celda en Jupyter o VS Code, con el kernel del `.venv`.
 
+**Edición en inglés.** `notebooks/01_fraud_detection_pipeline_eng.ipynb` es la misma pipeline en inglés técnico: Markdown, comentarios, tablas, gráficos y mensajes de log. Llama a `set_language("en")` (`src/i18n.py`), que solo cambia los textos; con la misma semilla y los mismos datos, las cifras coinciden con la edición en español. Para que las dos ediciones convivan, registra en su propio experimento de MLflow (`credit-card-fraud-detection-en`) y escribe modelos y figuras en `models/en/` y `reports/figures/en/`:
+
+```bash
+python -m nbconvert --to notebook --execute --inplace notebooks/01_fraud_detection_pipeline_eng.ipynb
+```
+
 Variables de entorno opcionales:
 
 | Variable | Valores | Efecto |
@@ -88,7 +97,7 @@ Para abrir la interfaz, desde `exercises/fraud/` con el entorno activo:
 mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db --port 5000
 ```
 
-Luego abre <http://127.0.0.1:5000> y entra al experimento `credit-card-fraud-detection`.
+Luego abre <http://127.0.0.1:5000> y entra al experimento `credit-card-fraud-detection` (o `credit-card-fraud-detection-en`, el de la edición en inglés).
 
 > Si Windows bloquea `mlflow.exe` (Smart App Control o una política de control de aplicaciones), usa el mismo comando como módulo: `python -m mlflow ui --backend-store-uri sqlite:///mlruns/mlflow.db --port 5000`. Lo mismo aplica a `jupyter nbconvert`, que se puede ejecutar como `python -m nbconvert`.
 
@@ -122,4 +131,4 @@ El notebook detecta la GPU con `nvidia-smi` y prueba LightGBM con `device='gpu'`
 
 ## Límites
 
-`V1`-`V28` son componentes PCA que el proveedor ajustó con todo el dataset. Son dos días de 2013, sin identificador de tarjeta ni atributos protegidos, y las probabilidades no están calibradas. SMOTE interpola banderas binarias y la hora cíclica, así que genera puntos sintéticos irreales en esas variables. El detalle está en la sección 12 del notebook y en `models/MODEL_CARD.md`.
+`V1`-`V28` son componentes PCA que el proveedor ajustó con todo el dataset. Son dos días de 2013, sin identificador de tarjeta ni atributos protegidos, y las probabilidades no están calibradas. SMOTE interpola banderas binarias y la hora cíclica, así que genera puntos sintéticos irreales en esas variables. El detalle está en la sección 12 del notebook y en `models/MODEL_CARD.md` (`models/en/MODEL_CARD.md` en inglés).

@@ -6,6 +6,10 @@ disperso en el notebook. Variables de entorno admitidas:
 - ``FRAUD_DATA_PATH``: ruta alternativa a ``creditcard.csv``.
 - ``FRAUD_DATA_SOURCE``: ``auto`` (por defecto), ``kaggle`` o ``synthetic``.
 - ``FRAUD_MLFLOW_BACKEND``: ``sqlite`` (por defecto) o ``file``.
+
+El idioma de las salidas (``language``: ``es`` o ``en``) no cambia las cifras: solo
+los textos y, para ``en``, las carpetas de modelos y figuras (``models/en``,
+``reports/figures/en``), para que las dos versiones del notebook no se pisen.
 """
 
 from __future__ import annotations
@@ -13,6 +17,8 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass
 from pathlib import Path
+
+from .i18n import SUPPORTED_LANGUAGES, tr
 
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[1]
 RANDOM_STATE: int = 42
@@ -33,12 +39,15 @@ class ProjectPaths:
     figures_dir: Path
 
     @classmethod
-    def from_root(cls, root: Path | None = None, raw_data: Path | str | None = None) -> "ProjectPaths":
+    def from_root(
+        cls, root: Path | None = None, raw_data: Path | str | None = None, language: str = "es"
+    ) -> "ProjectPaths":
         """Construye las rutas a partir de la raíz del proyecto.
 
         Args:
             root: raíz del proyecto; por defecto, la carpeta que contiene ``src/``.
             raw_data: ruta del CSV; si se omite se usa ``FRAUD_DATA_PATH`` o ``data/raw/creditcard.csv``.
+            language: idioma del notebook; si no es ``es``, modelos y figuras van a una subcarpeta con su código.
         """
         base = Path(root) if root is not None else PROJECT_ROOT
         env_path = os.getenv("FRAUD_DATA_PATH")
@@ -48,14 +57,15 @@ class ProjectPaths:
             raw = Path(env_path)
         else:
             raw = base / "data" / "raw" / "creditcard.csv"
+        suffix = () if language == "es" else (language,)
         return cls(
             root=base,
             raw_data=raw,
             processed_dir=base / "data" / "processed",
-            models_dir=base / "models",
+            models_dir=base.joinpath("models", *suffix),
             logs_dir=base / "logs",
             mlruns_dir=base / "mlruns",
-            figures_dir=base / "reports" / "figures",
+            figures_dir=base.joinpath("reports", "figures", *suffix),
         )
 
     def ensure_dirs(self) -> None:
@@ -84,6 +94,7 @@ class ExperimentConfig:
     onnx_atol: float = 1e-4
     prefer_gpu: bool = True
     mlflow_backend: str = "sqlite"  # sqlite | file
+    language: str = "es"  # es | en (solo textos y carpetas de salida)
 
     @classmethod
     def from_env(cls, **overrides: object) -> "ExperimentConfig":
@@ -101,10 +112,12 @@ class ExperimentConfig:
         """Falla temprano si la configuración es incoherente."""
         total = self.train_size + self.val_size + self.test_size
         if abs(total - 1.0) > 1e-9:
-            raise ValueError(f"Las proporciones de la partición deben sumar 1 y suman {total:.3f}")
+            raise ValueError(tr(f"Las proporciones de la partición deben sumar 1 y suman {total:.3f}", f"Split proportions must sum to 1; they sum to {total:.3f}"))
         if self.data_source not in {"auto", "kaggle", "synthetic"}:
-            raise ValueError(f"data_source inválido: {self.data_source}")
+            raise ValueError(tr(f"data_source inválido: {self.data_source}", f"Invalid data_source: {self.data_source}"))
         if self.threshold_strategy not in {"f1", "recall"}:
-            raise ValueError(f"threshold_strategy inválido: {self.threshold_strategy}")
+            raise ValueError(tr(f"threshold_strategy inválido: {self.threshold_strategy}", f"Invalid threshold_strategy: {self.threshold_strategy}"))
         if self.mlflow_backend not in {"sqlite", "file"}:
-            raise ValueError(f"mlflow_backend inválido: {self.mlflow_backend}")
+            raise ValueError(tr(f"mlflow_backend inválido: {self.mlflow_backend}", f"Invalid mlflow_backend: {self.mlflow_backend}"))
+        if self.language not in SUPPORTED_LANGUAGES:
+            raise ValueError(tr(f"language inválido: {self.language}", f"Invalid language: {self.language}"))

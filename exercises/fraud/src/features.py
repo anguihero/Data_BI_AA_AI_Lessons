@@ -18,6 +18,7 @@ import pandas as pd
 
 from .config import TARGET
 from .data import PCA_COLUMNS
+from .i18n import tr
 
 SECONDS_PER_DAY = 86_400
 SECONDS_PER_HOUR = 3_600
@@ -60,5 +61,5 @@ def split_xy(df: pd.DataFrame, features: list[str] | None = None, target: str = 
     """Separa variables del modelo y objetivo; todas las variables quedan en ``float64``."""
     columns = features or MODEL_FEATURES
     if target in columns:
-        raise ValueError("La variable objetivo no puede estar entre las variables del modelo")
+        raise ValueError(tr("La variable objetivo no puede estar entre las variables del modelo", "The target cannot be one of the model features"))
     return df[columns].astype("float64"), df[target].astype("int64")

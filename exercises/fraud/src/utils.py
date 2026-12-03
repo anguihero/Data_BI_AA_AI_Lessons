@@ -14,6 +14,8 @@ from typing import Any
 
 import numpy as np
 
+from .i18n import tr
+
 DEFAULT_PACKAGES: tuple[str, ...] = (
     "numpy",
     "pandas",
@@ -45,20 +47,20 @@ def set_global_seed(seed: int) -> None:
 
 
 def library_versions(packages: tuple[str, ...] = DEFAULT_PACKAGES) -> dict[str, str]:
-    """Devuelve la versión instalada de cada paquete (``"no instalado"`` si falta)."""
+    """Devuelve la versión instalada de cada paquete (``"no instalado"`` o ``"not installed"`` si falta)."""
     versions: dict[str, str] = {"python": platform.python_version()}
     for package in packages:
         try:
             versions[package] = metadata.version(package)
         except metadata.PackageNotFoundError:
-            versions[package] = "no instalado"
+            versions[package] = tr("no instalado", "not installed")
     return versions
 
 
 def pip_requirements(packages: tuple[str, ...] = ("scikit-learn", "lightgbm", "numpy", "pandas", "skops")) -> list[str]:
     """Requisitos fijados para el modelo registrado en MLflow (evita la inferencia lenta de dependencias)."""
     versions = library_versions(packages)
-    return [f"{name}=={versions[name]}" for name in packages if versions[name] != "no instalado"]
+    return [f"{name}=={versions[name]}" for name in packages if versions[name] not in {"no instalado", "not installed"}]
 
 
 def git_commit(root: Path) -> str | None:
@@ -123,7 +125,7 @@ def _json_default(value: Any) -> Any:
         return value.tolist()
     if isinstance(value, Path):
         return str(value)
-    raise TypeError(f"Tipo no serializable: {type(value)!r}")
+    raise TypeError(tr(f"Tipo no serializable: {type(value)!r}", f"Type is not serializable: {type(value)!r}"))
 
 
 def save_json(obj: Any, path: Path) -> Path:

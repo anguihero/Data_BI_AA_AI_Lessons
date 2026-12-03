@@ -10,6 +10,8 @@ from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
+from .i18n import tr
+
 LOGGER_NAME = "fraud"
 _FORMAT = "%(asctime)s | %(levelname)-7s | %(name)s | %(message)s"
 _DATE_FORMAT = "%Y-%m-%d %H:%M:%S"
@@ -46,7 +48,7 @@ def setup_logging(log_dir: Path, level: int = logging.INFO, name: str = LOGGER_N
     console_handler.setFormatter(formatter)
     logger.addHandler(file_handler)
     logger.addHandler(console_handler)
-    logger.info("Log de la ejecución en %s", log_file)
+    logger.info(tr("Log de la ejecución en %s", "Run log at %s"), log_file)
     return logger
 
 
@@ -66,11 +68,11 @@ def current_log_file(name: str = LOGGER_NAME) -> Path | None:
 @contextmanager
 def log_step(logger: logging.Logger, step: str) -> Iterator[None]:
     """Registra inicio, fin y duración de una etapa; si falla, registra la traza y re-lanza."""
-    logger.info("INICIO | %s", step)
+    logger.info(tr("INICIO | %s", "START  | %s"), step)
     start = time.perf_counter()
     try:
         yield
     except Exception:
-        logger.exception("FALLA  | %s", step)
+        logger.exception(tr("FALLA  | %s", "FAILED | %s"), step)
         raise
-    logger.info("FIN    | %s (%.1f s)", step, time.perf_counter() - start)
+    logger.info(tr("FIN    | %s (%.1f s)", "END    | %s (%.1f s)"), step, time.perf_counter() - start)
