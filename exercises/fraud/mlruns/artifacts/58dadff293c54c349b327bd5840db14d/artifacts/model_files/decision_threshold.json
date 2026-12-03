@@ -1,0 +1,11 @@
+{
+  "model": "lightgbm",
+  "score_type": "logit",
+  "threshold_score": 1.6851158523356056,
+  "threshold_probability": 0.8435807665259043,
+  "strategy": "f1",
+  "chosen_on": "val",
+  "rule": "fraud if probabilities[:, 1] >= threshold_probability",
+  "rule_agreement_val": 1.0,
+  "note": "scikit-learn predict() and the ONNX 'label' output use 0.5; apply this threshold to the probabilities. If score_type is 'logit', decision_function (joblib) gives the exact ranking: in float32 (ONNX) probabilities very close to 1 can tie."
+}

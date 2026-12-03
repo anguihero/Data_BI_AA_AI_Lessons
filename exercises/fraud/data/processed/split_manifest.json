@@ -1,0 +1,46 @@
+{
+  "dataset": {
+    "source": "kaggle_creditcard",
+    "path": "C:\\Users\\anmmu\\OneDrive\\Proyectos\\999_Repositorios_Github\\Data_BI_AA_AI_Lessons\\exercises\\fraud\\data\\raw\\creditcard.csv",
+    "file_sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89",
+    "content_sha256": "7649ec4b2fc72033dc96d2a46741a80fc9c217a27f7149d865625198787fe224",
+    "n_rows": 284807,
+    "n_columns": 31,
+    "n_frauds": 492,
+    "fraud_rate": 0.001727485630620034,
+    "version": "7649ec4b2fc7"
+  },
+  "splits": {
+    "train": {
+      "rows": 198582,
+      "frauds": 331,
+      "content_sha256": "96ebd6cc461931a35845c1750e811886f8c9b39fa88b63fdaddc8a2bf1a2c3fa"
+    },
+    "val": {
+      "rows": 42424,
+      "frauds": 71,
+      "content_sha256": "a9af26a087197d49a80b8611cd703fd860006110625b12f8ed9b66e3b15916ed"
+    },
+    "test": {
+      "rows": 42720,
+      "frauds": 71,
+      "content_sha256": "02d65d64cdd206d891f272646c3636d8d1198847e44b4968c0d45a3556f615c3"
+    }
+  },
+  "duplicates": {
+    "rows_before": 284807,
+    "duplicates_removed": 1081,
+    "fraud_duplicates_removed": 19,
+    "feature_groups_with_conflicting_labels": 0,
+    "rows_after": 283726
+  },
+  "near_duplicate_groups": {
+    "grupos": 275663,
+    "grupos_con_varias_filas": 4383,
+    "filas_en_grupos_repetidos": 12446,
+    "fraudes_en_grupos_repetidos": 0,
+    "tamano_maximo_grupo": 77
+  },
+  "split_strategy": "stratified_group",
+  "random_state": 42
+}

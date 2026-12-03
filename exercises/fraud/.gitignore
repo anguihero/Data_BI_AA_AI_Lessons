@@ -7,11 +7,11 @@ __pycache__/
 # Datos: creditcard.csv pesa ~150 MB (GitHub rechaza archivos > 100 MB)
 data/raw/*
 !data/raw/.gitkeep
-data/processed/*
+# data/processed/*
 !data/processed/.gitkeep
 
 # Salidas regenerables con el notebook
-mlruns/
+# mlruns/
 models/*
 !models/.gitkeep
 logs/*

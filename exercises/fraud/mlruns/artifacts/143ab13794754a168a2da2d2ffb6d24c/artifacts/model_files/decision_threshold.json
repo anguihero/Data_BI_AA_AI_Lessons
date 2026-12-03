@@ -1,0 +1,11 @@
+{
+  "model": "random_forest",
+  "score_type": "probability",
+  "threshold_score": 0.5937719477761955,
+  "threshold_probability": 0.5937719477761955,
+  "strategy": "f1",
+  "chosen_on": "val",
+  "rule": "fraude si probabilities[:, 1] >= threshold_probability",
+  "rule_agreement_val": 1.0,
+  "note": "predict() de scikit-learn y la salida 'label' de ONNX usan 0.5; aplicar este umbral sobre las probabilidades. Si score_type es 'logit', el orden exacto lo da decision_function (joblib): en float32 (ONNX) las probabilidades muy cercanas a 1 pueden empatar."
+}

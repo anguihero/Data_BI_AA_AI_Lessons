@@ -1,0 +1,9 @@
+{
+  "rows": 42424.0,
+  "max_abs_diff": 1.3546510191364547e-08,
+  "mean_abs_diff": 3.4306001052287606e-10,
+  "share_rows_above_atol": 0.0,
+  "decision_agreement": 1.0,
+  "latency_ms_per_1k_rows": 0.10139779196080932,
+  "passed": true
+}

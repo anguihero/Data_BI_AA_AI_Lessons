@@ -1,0 +1,61 @@
+2026-12-03 12:08:26 | INFO    | fraud | Run log at C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\logs\fraud_20261203_120826.log
+2026-12-03 12:08:26 | INFO    | fraud | Project at C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud | commit c23b5f1 (uncommitted changes: True) | src code 30b0f77d2f67 | seed 42
+2026-12-03 12:08:26 | INFO    | fraud.hardware | GPU detected: NVIDIA GeForce RTX 5070 Ti (16303 MB, driver 617.42)
+2026-12-03 12:08:26 | WARNING | fraud.hardware | LightGBM will use CPU. Reason: GPU Tree Learner was not enabled in this build.
+2026-12-03 12:08:26 | INFO    | fraud.hardware | Devices | LightGBM=cpu | scikit-learn=cpu | logical CPUs=20
+2026-12-03 12:08:26 | INFO    | fraud | START  | Data loading
+2026-12-03 12:08:27 | INFO    | fraud.data | CSV loaded from C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\data\raw\creditcard.csv
+2026-12-03 12:08:27 | INFO    | fraud.data | Data: kaggle_creditcard | 284807 rows | 492 frauds (0.1727 %) | version 7649ec4b2fc7
+2026-12-03 12:08:27 | INFO    | fraud | END    | Data loading (0.3 s)
+2026-12-03 12:08:29 | INFO    | fraud.data | Exact duplicates removed: 1081 (19 of them frauds). Rows: 284807 -> 283726
+2026-12-03 12:08:29 | INFO    | fraud | START  | Stratified split
+2026-12-03 12:08:29 | INFO    | fraud | END    | Stratified split (0.2 s)
+2026-12-03 12:08:30 | INFO    | fraud | No rows or near-duplicate groups shared between splits
+2026-12-03 12:08:30 | INFO    | fraud.data | Splits saved to C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\data\processed
+2026-12-03 12:08:38 | INFO    | fraud.mlflow | MLflow ready | tracking=sqlite:///C:/Users/anmmu/OneDrive/Proyectos/999_Repositorios_Github/Data_BI_AA_AI_Lessons/exercises/fraud/mlruns/mlflow.db | experiment=credit-card-fraud-detection-en (id 2)
+2026-12-03 12:08:38 | INFO    | fraud | START  | Training and logging dummy_prior
+2026-12-03 12:08:38 | INFO    | fraud.training | dummy_prior fitted in 0.1 s
+2026-12-03 12:08:38 | INFO    | fraud.export | joblib saved to C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\models\en\dummy_prior\model.joblib (0.0 MB)
+2026-12-03 12:08:40 | INFO    | fraud.training | dummy_prior | val PR-AUC=0.0017 | score=probability | threshold=0.00166682 (p=0.002) | run b7af3bbb60db437e89365de71cccddd4
+2026-12-03 12:08:40 | INFO    | fraud | END    | Training and logging dummy_prior (2.1 s)
+2026-12-03 12:08:40 | INFO    | fraud | START  | Training and logging logistic_regression
+2026-12-03 12:08:40 | INFO    | fraud.training | logistic_regression fitted in 0.3 s
+2026-12-03 12:08:41 | INFO    | fraud.export | joblib saved to C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\models\en\logistic_regression\model.joblib (0.0 MB)
+2026-12-03 12:08:41 | INFO    | fraud.export | ONNX saved to C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\models\en\logistic_regression\model.onnx (0.0 MB)
+2026-12-03 12:08:41 | INFO    | fraud.export | ONNX validation OK | max|diff|=7.45e-07 | rows>atol=0.0000 % | decision agreement=99.9976 %
+2026-12-03 12:08:41 | INFO    | fraud.training | logistic_regression | val PR-AUC=0.6864 | score=logit | threshold=16.8723 (p=1 - 4.7e-08) | run de4f411c0a254cf7ab4b7503038530b2
+2026-12-03 12:08:41 | INFO    | fraud | END    | Training and logging logistic_regression (1.2 s)
+2026-12-03 12:08:41 | INFO    | fraud | START  | Training and logging decision_tree
+2026-12-03 12:08:41 | INFO    | fraud.training | decision_tree fitted in 0.1 s
+2026-12-03 12:08:42 | INFO    | fraud.export | joblib saved to C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\models\en\decision_tree\model.joblib (0.0 MB)
+2026-12-03 12:08:42 | INFO    | fraud.export | ONNX saved to C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\models\en\decision_tree\model.onnx (0.0 MB)
+2026-12-03 12:08:42 | INFO    | fraud.export | ONNX validation OK | max|diff|=1.35e-08 | rows>atol=0.0000 % | decision agreement=100.0000 %
+2026-12-03 12:08:42 | INFO    | fraud.training | decision_tree | val PR-AUC=0.5185 | score=probability | threshold=1 (p=1) | run 4d0def6794b2494e9a88ee64f5f8f045
+2026-12-03 12:08:42 | INFO    | fraud | END    | Training and logging decision_tree (0.8 s)
+2026-12-03 12:08:42 | INFO    | fraud | START  | Training and logging random_forest
+2026-12-03 12:08:50 | INFO    | fraud.training | random_forest fitted in 7.7 s
+2026-12-03 12:08:50 | INFO    | fraud.export | joblib saved to C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\models\en\random_forest\model.joblib (1.3 MB)
+2026-12-03 12:08:52 | INFO    | fraud.export | ONNX saved to C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\models\en\random_forest\model.onnx (1.7 MB)
+2026-12-03 12:08:53 | INFO    | fraud.export | ONNX validation OK | max|diff|=3.84e-07 | rows>atol=0.0000 % | decision agreement=99.9976 %
+2026-12-03 12:08:53 | INFO    | fraud.training | random_forest | val PR-AUC=0.7792 | score=probability | threshold=0.593772 (p=0.594) | run e8897456b11d4f69b96f7ed7518a0c48
+2026-12-03 12:08:53 | INFO    | fraud | END    | Training and logging random_forest (11.5 s)
+2026-12-03 12:08:53 | INFO    | fraud | START  | Training and logging lightgbm
+2026-12-03 12:08:56 | INFO    | fraud.training | lightgbm fitted in 2.3 s
+2026-12-03 12:08:58 | INFO    | fraud.export | joblib saved to C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\models\en\lightgbm\model.joblib (0.6 MB)
+2026-12-03 12:08:58 | INFO    | fraud.export | ONNX saved to C:\Users\anmmu\OneDrive\Proyectos\999_Repositorios_Github\Data_BI_AA_AI_Lessons\exercises\fraud\models\en\lightgbm\model.onnx (0.9 MB)
+2026-12-03 12:08:58 | INFO    | fraud.export | ONNX validation OK | max|diff|=2.37e-05 | rows>atol=0.0000 % | decision agreement=99.9976 %
+2026-12-03 12:08:59 | INFO    | fraud.training | lightgbm | val PR-AUC=0.8021 | score=logit | threshold=1.68512 (p=0.844) | run 58dadff293c54c349b327bd5840db14d
+2026-12-03 12:08:59 | INFO    | fraud | END    | Training and logging lightgbm (5.3 s)
+2026-12-03 12:09:26 | INFO    | fraud | START  | Test bootstrap for the best model
+2026-12-03 12:09:37 | INFO    | fraud | END    | Test bootstrap for the best model (10.8 s)
+2026-12-03 12:09:53 | INFO    | fraud | Final evaluation logged to run 58dadff293c54c349b327bd5840db14d
+2026-12-03 12:09:53 | INFO    | fraud | START  | Temporal check
+2026-12-03 12:10:00 | INFO    | fraud | END    | Temporal check (7.0 s)
+2026-12-03 12:10:05 | INFO    | fraud | SHAP sample: 71 frauds + 1929 legitimate transactions from val
+2026-12-03 12:10:05 | INFO    | fraud | START  | Global SHAP for lightgbm
+2026-12-03 12:10:41 | INFO    | fraud | END    | Global SHAP for lightgbm (36.3 s)
+2026-12-03 12:10:43 | INFO    | fraud | SHAP plots logged to run 58dadff293c54c349b327bd5840db14d
+2026-12-03 12:10:43 | INFO    | fraud | START  | Ablation of the hour features
+2026-12-03 12:11:18 | INFO    | fraud.training | Ablation of lightgbm without ['hour_sin', 'hour_cos', 'is_night'] completed
+2026-12-03 12:11:18 | INFO    | fraud | END    | Ablation of the hour features (35.7 s)
+2026-12-03 12:11:19 | INFO    | fraud | MLflow audit: 6 runs, no missing artifacts

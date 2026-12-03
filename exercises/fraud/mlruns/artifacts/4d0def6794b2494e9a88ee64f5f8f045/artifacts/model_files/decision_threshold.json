@@ -1,0 +1,11 @@
+{
+  "model": "decision_tree",
+  "score_type": "probability",
+  "threshold_score": 1.0,
+  "threshold_probability": 1.0,
+  "strategy": "f1",
+  "chosen_on": "val",
+  "rule": "fraud if probabilities[:, 1] >= threshold_probability",
+  "rule_agreement_val": 1.0,
+  "note": "scikit-learn predict() and the ONNX 'label' output use 0.5; apply this threshold to the probabilities. If score_type is 'logit', decision_function (joblib) gives the exact ranking: in float32 (ONNX) probabilities very close to 1 can tie."
+}

@@ -1,0 +1,71 @@
+artifact_path: file:///C:/Users/anmmu/OneDrive/Proyectos/999_Repositorios_Github/Data_BI_AA_AI_Lessons/exercises/fraud/mlruns/artifacts/models/m-17e581260fba416fab5a58a13e53f2b0/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict_proba
+    python_version: 3.13.15
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types:
+    - sklearn.tree._tree.Tree
+is_signature_from_type_hint: false
+metadata:
+  chosen_on: val
+  model: random_forest
+  note: 'scikit-learn predict() and the ONNX ''label'' output use 0.5; apply this
+    threshold to the probabilities. If score_type is ''logit'', decision_function
+    (joblib) gives the exact ranking: in float32 (ONNX) probabilities very close to
+    1 can tie.'
+  rule: fraud if probabilities[:, 1] >= threshold_probability
+  rule_agreement_val: 1.0
+  score_type: probability
+  strategy: f1
+  threshold_probability: 0.5937719477761955
+  threshold_score: 0.5937719477761955
+mlflow_version: 3.18.0
+model_id: m-17e581260fba416fab5a58a13e53f2b0
+model_size_bytes: 8188704
+model_uuid: m-17e581260fba416fab5a58a13e53f2b0
+prompts: null
+run_id: e8897456b11d4f69b96f7ed7518a0c48
+saved_input_example_info:
+  artifact_path: input_example.json
+  pandas_orient: split
+  serving_input_path: serving_input_example.json
+  type: dataframe
+signature:
+  inputs: '[{"type": "double", "name": "V1", "required": true}, {"type": "double",
+    "name": "V2", "required": true}, {"type": "double", "name": "V3", "required":
+    true}, {"type": "double", "name": "V4", "required": true}, {"type": "double",
+    "name": "V5", "required": true}, {"type": "double", "name": "V6", "required":
+    true}, {"type": "double", "name": "V7", "required": true}, {"type": "double",
+    "name": "V8", "required": true}, {"type": "double", "name": "V9", "required":
+    true}, {"type": "double", "name": "V10", "required": true}, {"type": "double",
+    "name": "V11", "required": true}, {"type": "double", "name": "V12", "required":
+    true}, {"type": "double", "name": "V13", "required": true}, {"type": "double",
+    "name": "V14", "required": true}, {"type": "double", "name": "V15", "required":
+    true}, {"type": "double", "name": "V16", "required": true}, {"type": "double",
+    "name": "V17", "required": true}, {"type": "double", "name": "V18", "required":
+    true}, {"type": "double", "name": "V19", "required": true}, {"type": "double",
+    "name": "V20", "required": true}, {"type": "double", "name": "V21", "required":
+    true}, {"type": "double", "name": "V22", "required": true}, {"type": "double",
+    "name": "V23", "required": true}, {"type": "double", "name": "V24", "required":
+    true}, {"type": "double", "name": "V25", "required": true}, {"type": "double",
+    "name": "V26", "required": true}, {"type": "double", "name": "V27", "required":
+    true}, {"type": "double", "name": "V28", "required": true}, {"type": "double",
+    "name": "amount_log", "required": true}, {"type": "double", "name": "amount_is_zero",
+    "required": true}, {"type": "double", "name": "hour_sin", "required": true}, {"type":
+    "double", "name": "hour_cos", "required": true}, {"type": "double", "name": "is_night",
+    "required": true}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1,
+    2]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-12-03 17:08:53.442089'

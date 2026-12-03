@@ -1,0 +1,14 @@
+{
+  "preprocessor_fitted_on_train": {
+    "n_samples_seen": 198582,
+    "n_train": 198582,
+    "max_mean_gap": 0.0,
+    "passed": true
+  },
+  "inference_pipeline": {
+    "training_samplers": [],
+    "inference_samplers": [],
+    "max_abs_diff": 0.0,
+    "passed": true
+  }
+}
