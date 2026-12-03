@@ -1,0 +1,20 @@
+# Entorno
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Datos: creditcard.csv pesa ~150 MB (GitHub rechaza archivos > 100 MB)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Salidas regenerables con el notebook
+mlruns/
+models/*
+!models/.gitkeep
+logs/*
+!logs/.gitkeep
+reports/figures/*
+!reports/figures/.gitkeep

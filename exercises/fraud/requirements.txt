@@ -1,0 +1,33 @@
+# Dependencias directas, fijadas a las versiones verificadas (Python 3.13, Windows 11, 2026-12-03).
+# El entorno completo (incluidas dependencias transitivas) está en requirements-lock.txt.
+
+# Datos y cálculo
+numpy==2.5.5
+pandas==3.1.0
+pyarrow==26.0.1
+scipy==1.18.1
+
+# Modelado y balanceo
+scikit-learn==1.9.1
+imbalanced-learn==0.14.2
+lightgbm==4.7.0
+
+# Tracking y exportación
+mlflow==3.18.0
+skops==0.16.0
+joblib==1.6.0
+onnx==1.23.2
+skl2onnx==1.20.0
+onnxmltools==1.16.0
+onnxruntime==1.32.0
+
+# Interpretabilidad, visualización y progreso
+shap==0.54.1
+matplotlib==3.11.2
+tqdm==4.70.1
+
+# Notebook
+ipykernel==7.4.0
+nbconvert==7.17.2
+nbclient==0.11.0
+nbformat==5.11.1
